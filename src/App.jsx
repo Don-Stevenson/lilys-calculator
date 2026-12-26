@@ -19,11 +19,24 @@ const operators = {
 }
 
 const keys = [
-  '7', '8', '9', '/',
-  '4', '5', '6', '*',
-  '1', '2', '3', '-',
-  '0', '.', '+',
-  'clear', '=', 'back',
+  '7',
+  '8',
+  '9',
+  '/',
+  '4',
+  '5',
+  '6',
+  '*',
+  '1',
+  '2',
+  '3',
+  '-',
+  '0',
+  '.',
+  '+',
+  'clear',
+  '=',
+  'back',
 ]
 
 const keyboardShortcuts = {
@@ -45,7 +58,7 @@ const MOST_CHICKS_BELOW = 20
 
 function useIsWide() {
   return useSyncExternalStore(
-    (onChange) => {
+    onChange => {
       wideScreen.addEventListener('change', onChange)
       return () => wideScreen.removeEventListener('change', onChange)
     },
@@ -56,8 +69,7 @@ function useIsWide() {
 function countableAnswer({ status, answer }, most) {
   if (status !== 'answer') return 0
   const rounded = roundAnswer(answer)
-  const canCount =
-    Number.isInteger(rounded) && rounded > 0 && rounded <= most
+  const canCount = Number.isInteger(rounded) && rounded > 0 && rounded <= most
   return canCount ? rounded : 0
 }
 
@@ -69,7 +81,7 @@ function whatPenguinSays(state, chicks) {
   if (status === 'answer') {
     if (chicks === 1) return 'Ta-da! 1 penguin came to see!'
     if (chicks) return `Ta-da! ${chicks} penguins came to see!`
-    return 'Ta-da! You solved it!'
+    return 'Ta-da! Here the answer!'
   }
 
   if (tokens.length === 0) return "Hi! This is Lily's calculator!"
@@ -88,7 +100,12 @@ function Key({ value, onPress }) {
   if (operators[value]) {
     const { symbol, name } = operators[value]
     return (
-      <button type="button" className={`key heart-key ${name.split(' ')[0]}`} aria-label={name} onClick={press}>
+      <button
+        type="button"
+        className={`key heart-key ${name.split(' ')[0]}`}
+        aria-label={name}
+        onClick={press}
+      >
         <Heart />
         <span>{symbol}</span>
       </button>
@@ -96,7 +113,12 @@ function Key({ value, onPress }) {
   }
   if (value === '=') {
     return (
-      <button type="button" className="key heart-key equals" aria-label="equals" onClick={press}>
+      <button
+        type="button"
+        className="key heart-key equals"
+        aria-label="equals"
+        onClick={press}
+      >
         <Heart />
         <span>=</span>
       </button>
@@ -140,11 +162,16 @@ function Display({ state }) {
           {tokens.length === 0 && <span className="empty">0</span>}
           {tokens.map((token, i) =>
             isOperator(token) ? (
-              <span key={i} className={`operator ${operators[token].name.split(' ')[0]}`}>
+              <span
+                key={i}
+                className={`operator ${operators[token].name.split(' ')[0]}`}
+              >
                 {` ${operators[token].symbol} `}
               </span>
             ) : (
-              <span key={i} className="amount">{formatNumber(token)}</span>
+              <span key={i} className="amount">
+                {formatNumber(token)}
+              </span>
             ),
           )}
         </div>
@@ -212,7 +239,7 @@ function App() {
   const mood = { typing: 'calm', answer: 'happy', error: 'oops' }[state.status]
 
   useEffect(() => {
-    const onKeyDown = (event) => {
+    const onKeyDown = event => {
       if (event.ctrlKey || event.metaKey || event.altKey) return
       const key = keyboardShortcuts[event.key] ?? event.key
       if (!keys.includes(key)) return
@@ -228,11 +255,18 @@ function App() {
     <main>
       <h1>Lily's Awesome Calculator</h1>
 
-      <p className="speech" aria-live="polite">{whatPenguinSays(state, chicks)}</p>
+      <p className="speech" aria-live="polite">
+        {whatPenguinSays(state, chicks)}
+      </p>
 
       <div className="stage">
         {isWide && (
-          <Flock key={`left-${state.cheers}`} side="left" count={chicksOnLeft} total={chicks} />
+          <Flock
+            key={`left-${state.cheers}`}
+            side="left"
+            count={chicksOnLeft}
+            total={chicks}
+          />
         )}
         <div className={`penguin penguin-${mood}`}>
           <div className="flipper left" />
@@ -244,7 +278,7 @@ function App() {
             <div className="belly">
               <Display state={state} />
               <div className="keypad">
-                {keys.map((key) => (
+                {keys.map(key => (
                   <Key key={key} value={key} onPress={press} />
                 ))}
               </div>
@@ -261,7 +295,12 @@ function App() {
             total={chicks}
           />
         ) : (
-          <Flock key={`below-${state.cheers}`} side="below" count={chicks} total={chicks} />
+          <Flock
+            key={`below-${state.cheers}`}
+            side="below"
+            count={chicks}
+            total={chicks}
+          />
         )}
       </div>
 
