@@ -81,7 +81,7 @@ function whatPenguinSays(state, chicks) {
   if (status === 'answer') {
     if (chicks === 1) return 'Ta-da! 1 penguin came to see!'
     if (chicks) return `Ta-da! ${chicks} penguins came to see!`
-    return 'Ta-da! Here the answer!'
+    return `Ta-da! Here's the answer!`
   }
 
   if (tokens.length === 0) return "Hi! This is Lily's calculator!"
