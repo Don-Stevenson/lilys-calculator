@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useReducer, useSyncExternalStore } from 'react'
 
 import './App.css'
 import Heart from './Heart.jsx'
@@ -36,25 +36,39 @@ const keyboardShortcuts = {
 }
 
 const heartColors = ['var(--pink)', 'var(--blue)', 'var(--purple)']
-const MOST_CHICKS = 20
 
-function countableAnswer({ status, answer }) {
+// Wide screens have room for 50 penguins on each side of the calculator.
+// Smaller ones show up to 20 underneath it. App.css uses the same width.
+const wideScreen = window.matchMedia('(min-width: 900px)')
+const CHICKS_PER_SIDE = 50
+const MOST_CHICKS_BELOW = 20
+
+function useIsWide() {
+  return useSyncExternalStore(
+    (onChange) => {
+      wideScreen.addEventListener('change', onChange)
+      return () => wideScreen.removeEventListener('change', onChange)
+    },
+    () => wideScreen.matches,
+  )
+}
+
+function countableAnswer({ status, answer }, most) {
   if (status !== 'answer') return 0
   const rounded = roundAnswer(answer)
   const canCount =
-    Number.isInteger(rounded) && rounded > 0 && rounded <= MOST_CHICKS
+    Number.isInteger(rounded) && rounded > 0 && rounded <= most
   return canCount ? rounded : 0
 }
 
-function whatPenguinSays(state) {
+function whatPenguinSays(state, chicks) {
   const { tokens, status, error, needsNumber } = state
   if (error === 'divide-by-zero') return "Uh-oh! We can't share with 0 friends."
   if (error === 'too-big') return 'Whoa! That number is too big for me!'
 
   if (status === 'answer') {
-    const count = countableAnswer(state)
-    if (count === 1) return 'Ta-da! 1 penguin came to see!'
-    if (count) return `Ta-da! ${count} penguins came to see!`
+    if (chicks === 1) return 'Ta-da! 1 penguin came to see!'
+    if (chicks) return `Ta-da! ${chicks} penguins came to see!`
     return 'Ta-da! You solved it!'
   }
 
@@ -164,9 +178,37 @@ function HeartBurst() {
   )
 }
 
+// Little penguins in groups of ten, so big answers are easy to count.
+function Flock({ side, count, startAt = 0, total }) {
+  const pause = Math.min(60, 2000 / total)
+  const groups = Array.from({ length: Math.ceil(count / 10) }, (_, group) =>
+    Math.min(10, count - group * 10),
+  )
+
+  return (
+    <div className={`flock ${side}`}>
+      {groups.map((size, group) => (
+        <div className="ten" key={group}>
+          {Array.from({ length: size }, (_, i) => (
+            <PenguinChick
+              key={i}
+              style={{ '--wait': `${(startAt + group * 10 + i) * pause}ms` }}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function App() {
   const [state, press] = useReducer(pressKey, emptyCalculator)
-  const chicks = countableAnswer(state)
+  const isWide = useIsWide()
+  const chicks = countableAnswer(
+    state,
+    isWide ? CHICKS_PER_SIDE * 2 : MOST_CHICKS_BELOW,
+  )
+  const chicksOnLeft = Math.min(chicks, CHICKS_PER_SIDE)
   const mood = { typing: 'calm', answer: 'happy', error: 'oops' }[state.status]
 
   useEffect(() => {
@@ -186,31 +228,41 @@ function App() {
     <main>
       <h1>Lily's Awesome Calculator</h1>
 
-      <p className="speech" aria-live="polite">{whatPenguinSays(state)}</p>
+      <p className="speech" aria-live="polite">{whatPenguinSays(state, chicks)}</p>
 
-      <div className={`penguin penguin-${mood}`}>
-        <div className="flipper left" />
-        <div className="flipper right" />
-        <div className="foot left" />
-        <div className="foot right" />
-        <div className="body">
-          <PenguinFace mood={mood} />
-          <div className="belly">
-            <Display state={state} />
-            <div className="keypad">
-              {keys.map((key) => (
-                <Key key={key} value={key} onPress={press} />
-              ))}
+      <div className="stage">
+        {isWide && (
+          <Flock key={`left-${state.cheers}`} side="left" count={chicksOnLeft} total={chicks} />
+        )}
+        <div className={`penguin penguin-${mood}`}>
+          <div className="flipper left" />
+          <div className="flipper right" />
+          <div className="foot left" />
+          <div className="foot right" />
+          <div className="body">
+            <PenguinFace mood={mood} />
+            <div className="belly">
+              <Display state={state} />
+              <div className="keypad">
+                {keys.map((key) => (
+                  <Key key={key} value={key} onPress={press} />
+                ))}
+              </div>
             </div>
           </div>
+          {state.status === 'answer' && <HeartBurst key={state.cheers} />}
         </div>
-        {state.status === 'answer' && <HeartBurst key={state.cheers} />}
-      </div>
-
-      <div className="chicks" key={state.cheers}>
-        {Array.from({ length: chicks }, (_, i) => (
-          <PenguinChick key={i} style={{ '--i': i }} />
-        ))}
+        {isWide ? (
+          <Flock
+            key={`right-${state.cheers}`}
+            side="right"
+            count={chicks - chicksOnLeft}
+            startAt={chicksOnLeft}
+            total={chicks}
+          />
+        ) : (
+          <Flock key={`below-${state.cheers}`} side="below" count={chicks} total={chicks} />
+        )}
       </div>
 
       <footer>Thanks for using Lily's calculator 🩷💙💜</footer>

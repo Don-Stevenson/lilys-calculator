@@ -13,6 +13,8 @@
   font-family: 'Baloo 2 Variable', ui-rounded, system-ui, sans-serif;
   color: var(--navy);
   color-scheme: light;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -25,6 +27,7 @@
 body {
   margin: 0;
   min-height: 100svh;
+  overscroll-behavior: none;
   background: linear-gradient(#a8bcff, #d9c6ff 45%, #ffd2e4 75%);
   background-attachment: fixed;
 }

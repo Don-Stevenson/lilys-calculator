@@ -2,11 +2,20 @@ main {
   position: relative;
   isolation: isolate;
   min-height: 100svh;
-  padding: 14px 16px 16px;
+  --top: 14px;
+  padding: calc(var(--top) + env(safe-area-inset-top))
+    calc(16px + env(safe-area-inset-right))
+    calc(16px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   align-items: center;
   overflow: hidden;
+  /* Fast taps shouldn't zoom the page, and long presses shouldn't select text */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Snowy hills for the penguin to stand on */
@@ -216,8 +225,10 @@ h1 {
   font-size: 1.9rem;
   font-weight: 700;
 }
-.number:hover {
-  background: #d6e7ff;
+@media (hover: hover) {
+  .number:hover {
+    background: #d6e7ff;
+  }
 }
 .number:active {
   translate: 0 4px;
@@ -234,8 +245,10 @@ h1 {
   font-weight: 700;
   line-height: 1.05;
 }
-.helper:hover {
-  background: #ffd5e5;
+@media (hover: hover) {
+  .helper:hover {
+    background: #ffd5e5;
+  }
 }
 .helper:active {
   translate: 0 4px;
@@ -270,8 +283,10 @@ h1 {
   font-weight: 700;
   line-height: 1;
 }
-.heart-key:hover {
-  scale: 1.07;
+@media (hover: hover) {
+  .heart-key:hover {
+    scale: 1.07;
+  }
 }
 .heart-key:active {
   scale: 0.92;
@@ -302,18 +317,66 @@ h1 {
   animation: fly 1.3s cubic-bezier(0.15, 0.7, 0.4, 1);
 }
 
-/* One little penguin for each number up to 20 */
-.chicks {
-  width: min(760px, 100%);
-  min-height: 44px;
+/* One little penguin for each number in the answer, in groups of ten */
+.stage {
+  width: 100%;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+}
+.flock {
+  --from: 1;
+  width: min(376px, 100%);
+  min-height: 84px;
+  display: grid;
   gap: 4px;
+  align-content: start;
+}
+.ten {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 34px));
+  gap: 4px;
+  justify-content: center;
 }
 .chick {
-  width: 34px;
-  animation: waddle 0.5s calc(var(--i) * 60ms) backwards;
+  width: 100%;
+  animation: waddle 0.5s var(--wait) backwards;
+}
+
+@media (min-width: 900px) {
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr 384px 1fr;
+    column-gap: 52px;
+    align-items: end;
+  }
+  .penguin {
+    width: 384px;
+  }
+  .flock {
+    --chick: 42px;
+    width: auto;
+    min-height: 0;
+    margin-bottom: 8px;
+    gap: 12px;
+    justify-content: center;
+  }
+  .flock.left {
+    --from: -1;
+  }
+  .ten {
+    grid-template-columns: repeat(5, minmax(0, var(--chick)));
+    gap: 2px 6px;
+    justify-content: start;
+  }
+
+  /* Taller hills, so the flock stands on snow */
+  main::before {
+    bottom: calc(74svh - 900px);
+  }
+  main::after {
+    bottom: calc(62svh - 900px);
+  }
 }
 
 footer {
@@ -359,14 +422,14 @@ footer {
 @keyframes waddle {
   0% {
     opacity: 0;
-    transform: translateX(60px) rotate(12deg);
+    transform: translateX(calc(60px * var(--from))) rotate(12deg);
   }
   35% {
     opacity: 1;
-    transform: translateX(35px) rotate(-12deg);
+    transform: translateX(calc(35px * var(--from))) rotate(-12deg);
   }
   70% {
-    transform: translateX(12px) rotate(10deg);
+    transform: translateX(calc(12px * var(--from))) rotate(10deg);
   }
 }
 
@@ -379,22 +442,10 @@ footer {
   }
 }
 
-/* On small screens the penguins stand in two rows of ten */
-@media (max-width: 800px) {
-  .chicks {
-    width: min(376px, 100%);
-    min-height: 84px;
-    align-content: flex-start;
-  }
-  .chick {
-    width: min(34px, calc((100% - 36px) / 10));
-  }
-}
-
 /* Shorter screens (phones, small laptops) keep every key in view */
 @media (max-height: 820px) {
   main {
-    padding-top: 8px;
+    --top: 8px;
   }
   .speech {
     margin: 6px 0 12px;
@@ -431,5 +482,58 @@ footer {
   }
   .equals span {
     font-size: 3rem;
+  }
+  .flock:not(.below) {
+    --chick: 34px;
+    gap: 10px;
+  }
+}
+
+/* Phones with the browser's bars showing: leave room for the little penguins */
+@media (max-height: 720px) and (max-width: 899px) {
+  main {
+    --top: 4px;
+  }
+  .speech {
+    margin: 4px 0 10px;
+    padding-block: 2px;
+  }
+  .face {
+    width: 116px;
+  }
+  .body {
+    padding-bottom: 12px;
+  }
+  .belly {
+    padding-block: 10px;
+  }
+  .display {
+    height: 70px;
+    margin-bottom: 8px;
+  }
+  .key {
+    height: 45px;
+  }
+  .equals {
+    height: 72px;
+  }
+  .equals svg {
+    height: 76px;
+  }
+  .equals span {
+    font-size: 2.6rem;
+  }
+  .penguin {
+    margin-bottom: 18px;
+  }
+}
+
+/* Tall phones and upright tablets: bring the snow up to the penguin's feet */
+@media (min-height: 821px) and (max-width: 899px) {
+  main::before {
+    bottom: calc(100svh - 1520px);
+  }
+  main::after {
+    bottom: calc(100svh - 1590px);
   }
 }
