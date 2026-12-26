@@ -1,0 +1,435 @@
+main {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Snowy hills for the penguin to stand on */
+main::before,
+main::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+}
+main::before {
+  width: max(150vw, 900px);
+  height: 900px;
+  bottom: -590px;
+  left: 45%;
+  background: #e3edff;
+}
+main::after {
+  width: max(170vw, 1100px);
+  height: 900px;
+  bottom: -740px;
+  left: 50%;
+  translate: -56%;
+  background: var(--snow);
+}
+
+h1 {
+  font-size: clamp(1.6rem, 7vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.speech {
+  position: relative;
+  margin: 10px 0 14px;
+  padding: 6px 20px;
+  border-radius: 22px;
+  background: #fff;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.speech::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  border: 10px solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+  translate: -50%;
+}
+
+/* The penguin */
+.penguin {
+  position: relative;
+  width: min(384px, 100%);
+  margin-bottom: 20px;
+}
+.body {
+  position: relative;
+  padding: 10px 14px 16px;
+  border-radius: 170px 170px 84px 84px;
+  background: var(--navy);
+}
+.face {
+  display: block;
+  width: 196px;
+  margin: 0 auto -8px;
+}
+.eyes {
+  transform-origin: 100px 44px;
+  animation: blink 5s infinite;
+}
+.belly {
+  padding: 12px;
+  border-radius: 44px 44px 70px 70px;
+  background: #fff;
+}
+.flipper {
+  position: absolute;
+  top: 34%;
+  width: 60px;
+  height: 200px;
+  background: var(--navy-dark);
+}
+.flipper.left {
+  left: -18px;
+  border-radius: 60px 10px 40px 60px;
+  transform-origin: 80% 10%;
+  rotate: 12deg;
+}
+.flipper.right {
+  right: -18px;
+  border-radius: 10px 60px 60px 40px;
+  transform-origin: 20% 10%;
+  rotate: -12deg;
+}
+.foot {
+  position: absolute;
+  bottom: -14px;
+  width: 92px;
+  height: 34px;
+  border-radius: 50% 50% 40% 40%;
+  background: var(--orange);
+}
+.foot.left {
+  left: 22%;
+}
+.foot.right {
+  right: 22%;
+}
+.penguin-happy .flipper.left {
+  animation: flap-left 0.3s 5 alternate ease-in-out;
+}
+.penguin-happy .flipper.right {
+  animation: flap-right 0.3s 5 alternate ease-in-out;
+}
+
+/* The display */
+.display {
+  container-type: inline-size;
+  height: 92px;
+  margin-bottom: 12px;
+  padding: 6px 14px;
+  border-radius: 26px;
+  background: var(--ice);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.sum {
+  display: flex;
+  flex-direction: column-reverse;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: right;
+}
+.has-answer .sum {
+  max-height: 26px;
+  flex-shrink: 0;
+  font-size: 1.15rem;
+}
+.amount {
+  white-space: nowrap;
+}
+.empty {
+  color: #8ea3c9;
+}
+.answer {
+  font-size: min(2.8rem, var(--fit));
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: right;
+  white-space: nowrap;
+}
+.answer:empty {
+  display: none;
+}
+
+.plus {
+  color: var(--pink);
+}
+.minus {
+  color: var(--blue);
+}
+.times {
+  color: var(--purple);
+}
+.divided {
+  color: var(--teal);
+}
+
+/* The keys */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.key {
+  position: relative;
+  height: 56px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.key:focus-visible {
+  outline: 4px solid var(--orange);
+  outline-offset: 2px;
+}
+.number {
+  background: var(--ice);
+  box-shadow: 0 4px 0 var(--ice-edge);
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+.number:hover {
+  background: #d6e7ff;
+}
+.number:active {
+  translate: 0 4px;
+  box-shadow: none;
+}
+.zero {
+  grid-column: span 2;
+}
+.helper {
+  align-self: center;
+  background: #ffe3ee;
+  box-shadow: 0 4px 0 #f7bcd2;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.helper:hover {
+  background: #ffd5e5;
+}
+.helper:active {
+  translate: 0 4px;
+  box-shadow: none;
+}
+.heart-key {
+  display: grid;
+  place-items: center;
+  transition: scale 0.12s;
+}
+.heart-key.plus {
+  color: var(--pink);
+}
+.heart-key.minus {
+  color: var(--blue);
+}
+.heart-key.times {
+  color: var(--purple);
+}
+.heart-key.divided {
+  color: var(--teal);
+}
+.heart-key svg {
+  grid-area: 1 / 1;
+  height: 62px;
+}
+.heart-key span {
+  grid-area: 1 / 1;
+  margin-top: -8px;
+  color: #fff;
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.heart-key:hover {
+  scale: 1.07;
+}
+.heart-key:active {
+  scale: 0.92;
+}
+.equals {
+  grid-column: span 2;
+  height: 104px;
+  color: var(--pink);
+}
+.equals svg {
+  height: 108px;
+}
+.equals span {
+  font-size: 3.6rem;
+}
+
+/* Hearts that fly out with every answer */
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 84%;
+  pointer-events: none;
+}
+.burst svg {
+  position: absolute;
+  width: var(--size);
+  opacity: 0;
+  animation: fly 1.3s cubic-bezier(0.15, 0.7, 0.4, 1);
+}
+
+/* One little penguin for each number up to 20 */
+.chicks {
+  width: min(760px, 100%);
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.chick {
+  width: 34px;
+  animation: waddle 0.5s calc(var(--i) * 60ms) backwards;
+}
+
+footer {
+  margin-top: auto;
+  padding-top: 8px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes flap-left {
+  to {
+    rotate: 42deg;
+  }
+}
+@keyframes flap-right {
+  to {
+    rotate: -42deg;
+  }
+}
+@keyframes fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(0.3);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) - 50%), var(--y)) scale(1) rotate(var(--turn));
+  }
+}
+@keyframes waddle {
+  0% {
+    opacity: 0;
+    transform: translateX(60px) rotate(12deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translateX(35px) rotate(-12deg);
+  }
+  70% {
+    transform: translateX(12px) rotate(10deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* On small screens the penguins stand in two rows of ten */
+@media (max-width: 800px) {
+  .chicks {
+    width: min(376px, 100%);
+    min-height: 84px;
+    align-content: flex-start;
+  }
+  .chick {
+    width: min(34px, calc((100% - 36px) / 10));
+  }
+}
+
+/* Shorter screens (phones, small laptops) keep every key in view */
+@media (max-height: 820px) {
+  main {
+    padding-top: 8px;
+  }
+  .speech {
+    margin: 6px 0 12px;
+    padding-block: 4px;
+  }
+  .face {
+    width: 150px;
+  }
+  .display {
+    height: 78px;
+    margin-bottom: 10px;
+    padding-block: 2px;
+  }
+  .sum {
+    font-size: 1.6rem;
+  }
+  .answer {
+    font-size: min(2.4rem, var(--fit));
+  }
+  .keypad {
+    gap: 8px;
+  }
+  .key {
+    height: 48px;
+  }
+  .heart-key svg {
+    height: 54px;
+  }
+  .equals {
+    height: 86px;
+  }
+  .equals svg {
+    height: 90px;
+  }
+  .equals span {
+    font-size: 3rem;
+  }
+}
